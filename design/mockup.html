@@ -64,6 +64,13 @@ body{background:#cfd6d0;font-family:var(--sans);color:var(--ink);display:flex;ga
 .pv{font-family:var(--mono);font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag{font-size:10px;padding:2px 6px;border-radius:5px;font-weight:600;margin-left:4px}
 .dup{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:8px}
+.srcs{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-left:10px;border-left:2px solid var(--brand2)}
+.srcs div{font-size:11px;color:var(--mut);font-family:var(--mono)}
+.split{font-size:12px;font-weight:700;color:var(--brand);border:1.5px solid var(--brand);border-radius:9px;padding:5px 9px;white-space:nowrap}
+.toast{position:absolute;left:16px;right:16px;bottom:78px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:13px;display:flex;justify-content:space-between}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:13px}
+.rd{width:18px;height:18px;border-radius:50%;border:2px solid #B9C4BC;flex:none;margin-top:1px}
+.rd.on{border:6px solid var(--brand)}
 </style></head><body>
 
 <!-- 6. 첫 스캔 -->
@@ -214,6 +221,57 @@ body{background:#cfd6d0;font-family:var(--sans);color:var(--ink);display:flex;ga
   </div>
   <div style="color:#bfe0d1;font-size:11px;text-align:center;line-height:1.6">확실한 것만 자동 기록하고, 애매하면 꼭 물어봐요<br>답한 내용은 규칙으로 남아 다음부터 묻지 않아요</div>
  </div>
+</div>
+
+<!-- 9. 실행 중 합치기 질문 -->
+<div class="phone" id="s9">
+ <div class="sb"><span>12:31</span><span>5G ▮▮▮</span></div>
+ <div class="top"><h1>같은 결제인가요?</h1><span class="chip" style="background:#FFF1D6;color:#A86E07">방금</span></div>
+ <div class="content">
+  <div class="card" style="padding:14px 16px">
+   <div class="lbl">1분 안에 같은 금액이 3곳에서 왔어요</div>
+   <div class="num" style="font-size:26px;font-weight:600;margin-top:4px">12,500원 · 스타벅스</div>
+   <div class="dup" style="margin-top:12px">
+    <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">신한카드 문자 <span class="src">12:31:04</span></div><div class="pv">신한카드(1234)승인 12,500원 스타벅스강남점</div></div></div>
+    <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">신한 SOL페이 알림 <span class="src">12:31:06</span></div><div class="pv">12,500원 결제 완료 · 스타벅스</div></div></div>
+    <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">신한 SOL뱅크 알림 <span class="src">12:31:40</span></div><div class="pv">출금 12,500원 신한카드</div></div></div>
+   </div>
+   <div class="t2" style="margin-top:8px">체크 풀면 그 건만 따로 기록돼요</div>
+  </div>
+  <div class="card" style="padding:8px 16px">
+   <div class="lbl" style="padding-top:6px">앞으로 이 조합이 오면</div>
+   <div class="radio"><span class="rd on"></span><div><b>묻지 않고 합치기</b><div class="t2">신한카드 문자 + SOL페이 + SOL뱅크 · 합친 기록에서 언제든 나눌 수 있어요</div></div></div>
+   <div class="radio"><span class="rd"></span><div><b>매번 물어보기</b></div></div>
+  </div>
+  <div style="display:flex;gap:8px">
+   <div class="btn" style="flex:1;margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line)">모두 따로</div>
+   <div class="btn" style="flex:1.6;margin:0">1건으로 합치기</div>
+  </div>
+ </div>
+ <div class="nav"><div class="on"><i class="ico"></i>홈</div><div><i class="ico"></i>내역</div><div><i class="ico"></i>분석</div><div><i class="ico"></i>설정</div></div>
+</div>
+
+<!-- 10. 합친 기록 -->
+<div class="phone" id="s10">
+ <div class="sb"><span>18:20</span><span>5G ▮▮▮</span></div>
+ <div class="top"><h1>합친 기록</h1><span class="lbl">이번 달 126건</span></div>
+ <div class="content" style="gap:10px">
+  <div class="seg"><div class="on">자동으로 합침 118</div><div>내가 합침 8</div><div>나눔 3</div></div>
+  <div class="card" style="padding:4px 16px">
+   <div class="row" style="align-items:flex-start;border-bottom:0"><div class="grow"><div class="t1">스타벅스 강남점 <span class="num" style="float:right">12,500</span></div><div class="srcs"><div>· 신한카드 문자 12:31:04</div><div>· SOL페이 알림 12:31:06</div><div>· SOL뱅크 알림 12:31:40</div></div></div></div>
+   <div style="display:flex;justify-content:flex-end;padding-bottom:10px"><span class="split">나누기</span></div>
+   <div class="row" style="align-items:flex-start;border-bottom:0;border-top:1px solid var(--line)"><div class="grow"><div class="t1">메가커피 역삼 <span class="num" style="float:right">4,500</span></div><div class="srcs"><div>· KB국민카드 문자 08:40:12</div><div>· KB Pay 알림 08:40:15</div></div></div></div>
+   <div style="display:flex;justify-content:flex-end;padding-bottom:10px"><span class="split">나누기</span></div>
+  </div>
+  <div class="card" style="padding:12px 16px;border:2px solid var(--brand)">
+   <div class="lbl">방금 나눔 · 4개 알림이 1건으로 합쳐졌지만 실제로는 2번 결제</div>
+   <div class="row"><div class="cat" style="background:#FDE7DF;color:#C2462F">식</div><div class="grow"><div class="t1">GS25 역삼점</div><div class="t2">국민카드 문자 + KB Pay · 19:02:10</div></div><div class="amt num">-3,000</div></div>
+   <div class="row"><div class="cat" style="background:#FDE7DF;color:#C2462F">식</div><div class="grow"><div class="t1">GS25 역삼점</div><div class="t2">국민카드 문자 + KB Pay · 19:02:48</div></div><div class="amt num">-3,000</div></div>
+   <div class="t2" style="margin-top:4px">합치기 규칙은 그대로, 이 건만 예외로 기록했어요</div>
+  </div>
+ </div>
+ <div class="toast"><span>2건으로 나눴어요</span><b style="color:#F6C453">되돌리기</b></div>
+ <div class="nav"><div><i class="ico"></i>홈</div><div class="on"><i class="ico"></i>내역</div><div><i class="ico"></i>분석</div><div><i class="ico"></i>설정</div></div>
 </div>
 
 <!-- 3. 분석 -->
