@@ -14,9 +14,17 @@ p{color:var(--mut);margin-top:6px;line-height:1.6;max-width:65ch}
 figure{margin:0;display:flex;flex-direction:column;gap:10px}
 figure img{width:100%;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
 figcaption{font-size:14px;line-height:1.5}
+.sec{max-width:1200px;margin:32px auto 14px;font-size:18px}
 figcaption b{color:var(--brand)}
 </style>
 <header><h1>지출노트 · 핵심 화면 시안</h1><p>카드 승인 문자와 은행·페이 앱 알림을 자동으로 읽어 지출을 기록하고, 카테고리별로 분석하는 안드로이드 앱의 대표 화면입니다. 확실한 것만 자동 기록하고, 애매한 건 임의로 분류하지 않고 그때그때 물어본 뒤 답을 규칙으로 남깁니다. 숫자는 예시 데이터입니다.</p></header>
+<h2 class="sec">처음 시작 · 문자 불러오기</h2>
+<div class="grid">
+<figure><img src="00a-scan.png" alt="문자 전체 훑기"><figcaption><b>1. 전체 훑기</b> · 받은 문자를 한 번 크게 훑어 지출 관련으로 보이는 번호를 추려요. 이때는 아무것도 기록하지 않아요</figcaption></figure>
+<figure><img src="00b-senders.png" alt="발신번호 확인"><figcaption><b>2. 번호 확인</b> · 지출로 보이는 번호·애매한 번호를 보여주고 직접 넣고 빼게 해요. 확정한 번호만 다음 단계로</figcaption></figure>
+<figure><img src="00c-dedupe.png" alt="중복 결제 확인"><figcaption><b>3. 자세히 읽기 · 중복 확인</b> · 같은 금액이 같은 시간에 찍힌 묶음을 보여주고 합칠지 정해요. 아닌 건 체크를 풀어 따로 기록</figcaption></figure>
+</div>
+<h2 class="sec">평소 화면</h2>
 <div class="grid">
 <figure><img src="01-home.png" alt="홈 화면"><figcaption><b>홈</b> · 이번 달 지출, 예산 진행률, 최근 자동 기록 내역</figcaption></figure>
 <figure><img src="02-history.png" alt="내역 화면"><figcaption><b>내역 · 질문</b> · 애매한 건은 원문을 보여주고 바로 물어봐요. 기록된 값은 탭 한 번으로 그 자리에서 고쳐요</figcaption></figure>

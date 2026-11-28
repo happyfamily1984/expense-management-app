@@ -55,7 +55,87 @@ body{background:#cfd6d0;font-family:var(--sans);color:var(--ink);display:flex;ga
 .ed b{border-bottom:1.5px dashed #B9C4BC;padding-bottom:1px}
 .ed.on b{border-bottom:2px solid var(--brand)}
 .caret{display:inline-block;width:2px;height:14px;background:var(--brand);vertical-align:middle}
+.step{display:flex;gap:6px;padding:0 20px;margin-top:4px}
+.step i{flex:1;height:4px;border-radius:4px;background:#D5DDD6}.step i.on{background:var(--brand)}
+.snd{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.snd:last-child{border-bottom:0}
+.cb{width:20px;height:20px;border-radius:6px;border:2px solid #B9C4BC;flex:none;margin-top:2px;display:grid;place-items:center;font-size:12px;color:#fff}
+.cb.on{background:var(--brand);border-color:var(--brand)}
+.pv{font-family:var(--mono);font-size:10.5px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10px;padding:2px 6px;border-radius:5px;font-weight:600;margin-left:4px}
+.dup{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin-top:8px}
 </style></head><body>
+
+<!-- 6. 첫 스캔 -->
+<div class="phone" id="s6"><div class="sb"><span>09:02</span><span>5G ▮▮▮</span></div><div class="step"><i class="on"></i><i></i><i></i><i></i></div><div class="top"><h1>문자 전체 훑어보기</h1><span class="lbl">1/4</span></div>
+ <div class="content">
+  <div class="card" style="text-align:center;padding:24px 16px">
+   <div class="lbl">받은 문자 전체를 한 번 훑고 있어요</div>
+   <div class="num" style="font-size:34px;font-weight:600;margin-top:8px">8,214 / 12,906</div>
+   <div class="bar" style="background:#E6EBE5;margin-top:14px"><i style="width:64%;background:var(--brand)"></i></div>
+   <div class="lbl" style="margin-top:8px">2023년 3월 ~ 오늘 · 발신번호 412개</div>
+  </div>
+  <div class="card" style="padding:12px 16px">
+   <div class="h2">지금까지 찾은 것<span>대략적인 1차 훑기</span></div>
+   <div class="row"><div class="grow t1">금액·승인 표현이 있는 번호</div><b class="num">23개</b></div>
+   <div class="row"><div class="grow t1">결제·출금으로 보이는 문자</div><b class="num">3,871건</b></div>
+   <div class="row"><div class="grow t1">광고·인증번호로 보이는 문자</div><b class="num" style="color:var(--mut)">2,140건</b></div>
+  </div>
+  <div class="card" style="background:#FFF6E3;padding:12px 16px;font-size:12px;line-height:1.65;color:#6B5A30">이 단계에서는 아무것도 기록하지 않아요.<br>훑기가 끝나면 <b>지출 관련 번호가 맞는지 먼저 물어볼게요.</b><br>확인한 번호만 자세히 읽어서 기록합니다.</div>
+  <div class="lbl" style="text-align:center;font-size:11px">문자는 기기 안에서만 읽고, 밖으로 보내지 않아요</div>
+ </div>
+</div>
+
+<!-- 7. 발신번호 확인 -->
+<div class="phone" id="s7"><div class="sb"><span>09:02</span><span>5G ▮▮▮</span></div><div class="step"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="top"><h1>이 번호들이 지출 문자 맞나요?</h1><span class="lbl">2/4</span></div>
+ <div class="content" style="gap:10px">
+  <div class="seg"><div class="on">지출로 보임 14</div><div>애매함 6</div><div>제외 392</div></div>
+  <div class="card" style="padding:4px 14px">
+   <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">15447200 <span class="tag" style="background:#E2EEFB;color:#2B6AB8">신한카드</span></div><div class="pv">신한카드(1234)승인 홍*동 12,500원(일시…</div><div class="t2">1,204건 · 승인 문자 형식</div></div></div>
+   <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">15881688 <span class="tag" style="background:#FFF1D6;color:#A86E07">KB국민카드</span></div><div class="pv">KB국민카드1*2*승인 홍*동님 8,900원 일…</div><div class="t2">866건 · 승인 문자 형식</div></div></div>
+   <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">15888900 <span class="tag" style="background:#E8E4F6;color:#5B47A8">삼성카드</span></div><div class="pv">삼성1234승인 홍*동 53,500원 일시불 11/…</div><div class="t2">512건 · 승인 문자 형식</div></div></div>
+  </div>
+  <div class="lbl" style="padding:0 4px">애매함 — 직접 골라주세요</div>
+  <div class="card" style="padding:4px 14px;border:2px solid #F0A92E">
+   <div class="snd"><span class="cb"></span><div class="grow"><div class="t1">01087654321 <span class="tag" style="background:#EEF1ED;color:var(--mut)">개인번호</span></div><div class="pv">관리비 245,000원 입금 부탁드려요</div><div class="t2">14건 · 금액은 있지만 승인 문자는 아님</div></div></div>
+   <div class="snd"><span class="cb"></span><div class="grow"><div class="t1">16449999</div><div class="pv">[Web발신] 11월 청구금액 382,100원 결제…</div><div class="t2">12건 · 청구 안내 (중복 기록될 수 있음)</div></div></div>
+  </div>
+  <div style="display:flex;gap:8px">
+   <div class="btn" style="flex:1;background:var(--card);color:var(--ink);border:1px solid var(--line);margin:0">+ 번호 직접 추가</div>
+   <div class="btn" style="flex:1.4;margin:0">14개로 확정</div>
+  </div>
+ </div>
+</div>
+
+<!-- 8. 중복 확인 -->
+<div class="phone" id="s8"><div class="sb"><span>09:02</span><span>5G ▮▮▮</span></div><div class="step"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="top"><h1>같은 결제로 보이는 것</h1><span class="lbl">4/4</span></div>
+ <div class="content" style="gap:10px">
+  <div class="card" style="padding:12px 16px">
+   <div style="font-size:13px;line-height:1.6">확정한 14개 번호를 자세히 읽어 <b class="num">3,512건</b>을 찾았어요.<br>같은 금액이 <b>같은 시간(±3분)</b>에 찍힌 묶음이 <b class="num" style="color:var(--spend)">27개</b> 있어요.</div>
+  </div>
+  <div class="card" style="padding:12px 16px">
+   <div class="h2">묶음 1/27<span>11/28 12:31 · 12,500원</span></div>
+   <div class="dup">
+    <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">신한카드 문자</div><div class="pv">승인 12,500원 스타벅스강남점 12:31</div></div></div>
+    <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">신한 SOL페이 알림</div><div class="pv">12,500원 결제 완료 · 스타벅스 12:31</div></div></div>
+   </div>
+   <div style="display:flex;gap:8px;margin-top:10px">
+    <div class="btn" style="flex:1;margin:0">1건으로 합치기</div>
+    <div class="btn" style="flex:1;margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line)">따로 둘게요</div>
+   </div>
+  </div>
+  <div class="card" style="padding:12px 16px">
+   <div class="h2">묶음 2/27<span>11/26 08:40 · 4,500원 × 3</span></div>
+   <div class="dup">
+    <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">KB국민카드 문자</div><div class="pv">승인 4,500원 메가커피역삼 08:40</div></div></div>
+    <div class="snd"><span class="cb on">✓</span><div class="grow"><div class="t1">KB국민카드 문자</div><div class="pv">승인 4,500원 메가커피역삼 08:41</div></div></div>
+    <div class="snd"><span class="cb"></span><div class="grow"><div class="t1" style="color:var(--mut)">KB국민카드 문자 <span class="tag" style="background:#EEF1ED;color:var(--mut)">빼고 따로 기록</span></div><div class="pv">승인 4,500원 메가커피역삼 08:41</div></div></div>
+   </div>
+   <div class="t2" style="margin-top:8px">체크한 2건 → 1건으로, 뺀 1건은 별도 결제로 기록</div>
+  </div>
+  <div class="lbl" style="text-align:center;font-size:11px">내 선택은 기록돼서, 같은 조합은 다음부터 알아서 처리해요</div>
+ </div>
+</div>
 
 <!-- 1. 홈 -->
 <div class="phone" id="s1">
