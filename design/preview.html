@@ -1,0 +1,48 @@
+<title>지출노트 화면 시안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+/* 시안 갤러리: 4개 폰 화면을 가로 그리드로 */
+:root{--bg:#EEF2EE;--fg:#14231C;--mut:#5E6D65;--brand:#1E6B4F;--sans:"IBM Plex Sans KR",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101814;--fg:#E6EEE9;--mut:#9AABA2;--brand:#6FC39E;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101814;--fg:#E6EEE9;--mut:#9AABA2;--brand:#6FC39E;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{max-width:1200px;margin:0 auto 24px}
+h1{font-size:26px;text-wrap:balance}
+p{color:var(--mut);margin-top:6px;line-height:1.6;max-width:65ch}
+.grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+figure{margin:0;display:flex;flex-direction:column;gap:10px}
+figure img{width:100%;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+figcaption{font-size:14px;line-height:1.5}
+.sec{max-width:1200px;margin:32px auto 14px;font-size:18px}
+figcaption b{color:var(--brand)}
+</style>
+<header><h1>지출노트 · 핵심 화면 시안</h1><p>카드 승인 문자와 은행·페이 앱 알림을 자동으로 읽어 지출을 기록하고, 카테고리별로 분석하는 안드로이드 앱의 대표 화면입니다. 확실한 것만 자동 기록하고, 애매한 건 임의로 분류하지 않고 그때그때 물어본 뒤 답을 규칙으로 남깁니다. 숫자는 예시 데이터입니다.</p></header>
+<h2 class="sec">실제 앱 화면 · 테스트 빌드 1.0.0</h2>
+<p style="max-width:1200px;margin:0 auto 14px">확정한 시안·아이콘을 적용한 실제 앱을 예시 데이터로 캡처했습니다.</p>
+<div class="grid">
+<figure><img src="app-01-home.png" alt="홈"><figcaption><b>홈</b> · 이번 달 지출, 예산, 물어볼 것 알림, 최근 내역</figcaption></figure>
+<figure><img src="app-02-questions.png" alt="물어볼 것"><figcaption><b>물어볼 것</b> · 같은 결제인지, 결제대행사·처음 보는 곳은 무엇인지 질문</figcaption></figure>
+<figure><img src="app-03-history-edit.png" alt="내역 바로 고치기"><figcaption><b>내역</b> · 탭하면 그 자리에서 값 수정</figcaption></figure>
+<figure><img src="app-05-merged.png" alt="합친 기록"><figcaption><b>합친 기록</b> · 나누기 한 번으로 예외 처리</figcaption></figure>
+<figure><img src="app-04-analysis.png" alt="분석"><figcaption><b>분석</b> · 분류 비중, 일별 지출, 많이 쓴 곳</figcaption></figure>
+<figure><img src="app-00b-senders.png" alt="번호 확인"><figcaption><b>처음 시작 · 번호 확인</b></figcaption></figure>
+<figure><img src="app-00c-dedupe.png" alt="중복 확인"><figcaption><b>처음 시작 · 같은 결제 확인</b></figcaption></figure>
+<figure><img src="app-06-settings.png" alt="설정"><figcaption><b>설정</b></figcaption></figure>
+</div>
+<h2 class="sec">처음 시작 · 문자 불러오기 (시안)</h2>
+<div class="grid">
+<figure><img src="00a-scan.png" alt="문자 전체 훑기"><figcaption><b>1. 전체 훑기</b> · 받은 문자를 한 번 크게 훑어 지출 관련으로 보이는 번호를 추려요. 이때는 아무것도 기록하지 않아요</figcaption></figure>
+<figure><img src="00b-senders.png" alt="발신번호 확인"><figcaption><b>2. 번호 확인</b> · 지출로 보이는 번호·애매한 번호를 보여주고 직접 넣고 빼게 해요. 확정한 번호만 다음 단계로</figcaption></figure>
+<figure><img src="00c-dedupe.png" alt="중복 결제 확인"><figcaption><b>3. 자세히 읽기 · 중복 확인</b> · 같은 금액이 같은 시간에 찍힌 묶음을 보여주고 합칠지 정해요. 아닌 건 체크를 풀어 따로 기록</figcaption></figure>
+</div>
+<h2 class="sec">평소 화면</h2>
+<div class="grid">
+<figure><img src="01-home.png" alt="홈 화면"><figcaption><b>홈</b> · 이번 달 지출, 예산 진행률, 최근 자동 기록 내역</figcaption></figure>
+<figure><img src="02-history.png" alt="내역 화면"><figcaption><b>내역 · 질문</b> · 애매한 건은 원문을 보여주고 바로 물어봐요. 기록된 값은 탭 한 번으로 그 자리에서 고쳐요</figcaption></figure>
+<figure><img src="05-ask.png" alt="알림 질문 화면"><figcaption><b>알림에서 답하기</b> · 앱을 열지 않고 알림 버튼으로 답하고, 답은 규칙으로 기록돼요</figcaption></figure>
+<figure><img src="06-merge-ask.png" alt="같은 결제 합치기 질문"><figcaption><b>같은 결제 합치기</b> · 문자·카드앱·은행앱에서 같은 결제가 오면 묶어 보여주고 합칠지, 앞으로도 묻지 않고 합칠지 정해요</figcaption></figure>
+<figure><img src="07-merged.png" alt="합친 기록"><figcaption><b>합친 기록</b> · 자동으로 합친 건만 따로 모아 보여주고, 예외는 나누기 한 번으로 2건이 돼요. 규칙은 그대로 두고 그 건만 예외로 기록</figcaption></figure>
+<figure><img src="03-analysis.png" alt="분석 화면"><figcaption><b>분석</b> · 카테고리 비중, 일별 추이, 자주 쓴 곳, 지난달 대비 변화</figcaption></figure>
+<figure><img src="04-settings.png" alt="설정 화면"><figcaption><b>설정</b> · 알림·문자 권한, 수집할 앱 선택, 분류 규칙, 예산</figcaption></figure>
+</div>
