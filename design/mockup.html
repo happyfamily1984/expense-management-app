@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 영수증 감성: 잉크 그린 + 지출 코랄, 숫자는 모노 */
+:root{--bg:#F3F5F1;--card:#FFFFFF;--ink:#14231C;--mut:#6B7A72;--line:#E2E7E1;--brand:#1E6B4F;--brand2:#D7EBE1;--spend:#E0553D;--income:#2B7BD8;
+--sans:"IBM Plex Sans KR",sans-serif;--mono:"IBM Plex Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#cfd6d0;font-family:var(--sans);color:var(--ink);display:flex;gap:40px;padding:40px;flex-wrap:wrap}
+.phone{width:360px;height:780px;background:var(--bg);border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.sb{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font-size:12px;font-weight:600;font-family:var(--mono)}
+.top{padding:10px 20px 6px;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:20px;font-weight:700}
+.chip{font-size:11px;padding:4px 9px;border-radius:999px;background:var(--brand2);color:var(--brand);font-weight:600}
+.content{flex:1;overflow:hidden;padding:6px 16px 0;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.lbl{font-size:12px;color:var(--mut)}
+.nav{height:64px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--mut)}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav .on{color:var(--brand);font-weight:700}
+.ico{width:22px;height:22px;border-radius:7px;border:2px solid currentColor}
+.on .ico{background:currentColor}
+.hero{background:var(--brand);color:#fff;border-radius:20px;padding:18px}
+.hero .lbl{color:#bfe0d1}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:68%;background:#F6C453;border-radius:9px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.cat{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.grow{flex:1;min-width:0}
+.t1{font-size:14px;font-weight:600}
+.t2{font-size:11px;color:var(--mut);margin-top:2px}
+.amt{font-size:14px;font-weight:600}
+.src{font-size:10px;padding:2px 6px;border-radius:5px;background:#EEF1ED;color:var(--mut);margin-left:4px;font-weight:500}
+.h2{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.h2 span{font-size:12px;color:var(--mut);font-weight:500}
+.seg{display:flex;background:#E6EBE5;border-radius:12px;padding:3px;font-size:12px}
+.seg div{flex:1;text-align:center;padding:7px 0;border-radius:9px;color:var(--mut)}
+.seg .on{background:var(--card);color:var(--ink);font-weight:700}
+.raw{font-family:var(--mono);font-size:11px;background:#FBF8EF;border:1px dashed #D9CFAF;border-radius:10px;padding:10px;line-height:1.55;color:#5A5139;white-space:pre-line}
+.tog{width:40px;height:24px;border-radius:12px;background:var(--brand);position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff}
+.tog.off{background:#C9D1CB}.tog.off::after{right:auto;left:3px}
+.fab{position:absolute;right:18px;bottom:80px;width:52px;height:52px;border-radius:18px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:26px}
+.qa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qa span{font-size:12px;padding:7px 11px;border-radius:999px;background:#EEF1ED;font-weight:600}
+.qa .sel{background:var(--brand);color:#fff}
+.memo{margin-top:10px;font-size:13px;border-bottom:2px solid var(--brand);padding:6px 2px;display:flex;gap:8px;align-items:baseline}
+.memo i{margin-left:auto;font-style:normal;font-size:11px;color:var(--mut)}
+.ck{width:18px;height:18px;border-radius:5px;background:var(--brand);color:#fff;font-size:11px;display:grid;place-items:center;flex:none}
+.btn{margin-top:12px;background:var(--ink);color:#fff;text-align:center;padding:11px;border-radius:12px;font-size:13px;font-weight:600}
+.ed{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ed:last-child{border-bottom:0}
+.ed b{border-bottom:1.5px dashed #B9C4BC;padding-bottom:1px}
+.ed.on b{border-bottom:2px solid var(--brand)}
+.caret{display:inline-block;width:2px;height:14px;background:var(--brand);vertical-align:middle}
+</style></head><body>
+
+<!-- 1. 홈 -->
+<div class="phone" id="s1">
+ <div class="sb"><span>12:31</span><span>5G ▮▮▮</span></div>
+ <div class="top"><h1>지출노트</h1><span class="chip">● 자동 수집 중</span></div>
+ <div class="content">
+  <div class="hero">
+   <div class="lbl">11월 지출</div>
+   <div class="num" style="font-size:30px;font-weight:600;margin-top:4px">1,362,400원</div>
+   <div style="font-size:12px;margin-top:6px;color:#d9efe5">지난달 같은 날보다 <b style="color:#F6C453">84,200원 덜</b> 썼어요</div>
+   <div class="bar"><i></i></div>
+   <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px;color:#bfe0d1"><span>예산 2,000,000원</span><span class="num">68%</span></div>
+  </div>
+  <div style="display:flex;gap:10px">
+   <div class="card" style="flex:1;padding:12px 14px"><div class="lbl">오늘</div><div class="num" style="font-size:17px;font-weight:600;margin-top:3px">21,400원</div></div>
+   <div class="card" style="flex:1;padding:12px 14px"><div class="lbl">이번 주</div><div class="num" style="font-size:17px;font-weight:600;margin-top:3px">187,900원</div></div>
+  </div>
+  <div class="card" style="padding:12px 16px">
+   <div class="h2">최근 내역<span>전체보기</span></div>
+   <div class="row"><div class="cat" style="background:#FDE7DF;color:#C2462F">식</div><div class="grow"><div class="t1">스타벅스 강남점</div><div class="t2">12:31 · 신한카드<span class="src">문자</span></div></div><div class="amt num">-12,500</div></div>
+   <div class="row"><div class="cat" style="background:#E2EEFB;color:#2B6AB8">편</div><div class="grow"><div class="t1">GS25 역삼점</div><div class="t2">08:12 · KB국민카드<span class="src">문자</span></div></div><div class="amt num">-8,900</div></div>
+   <div class="row"><div class="cat" style="background:#EDE6FA;color:#6B48B8">이</div><div class="grow"><div class="t1">김민수 이체</div><div class="t2">어제 · 카카오뱅크<span class="src">앱알림</span></div></div><div class="amt num">-35,000</div></div>
+   <div class="row"><div class="cat" style="background:#E3F3EA;color:#1E6B4F">입</div><div class="grow"><div class="t1">급여</div><div class="t2">11/25 · 토스뱅크<span class="src">앱알림</span></div></div><div class="amt num" style="color:var(--income)">+3,200,000</div></div>
+  </div>
+ </div>
+ <div class="fab">+</div>
+ <div class="nav"><div class="on"><i class="ico"></i>홈</div><div><i class="ico"></i>내역</div><div><i class="ico"></i>분석</div><div><i class="ico"></i>설정</div></div>
+</div>
+
+<!-- 2. 내역 + 질문 + 바로 수정 -->
+<div class="phone" id="s2">
+ <div class="sb"><span>14:05</span><span>5G ▮▮▮</span></div>
+ <div class="top"><h1>내역</h1><span class="lbl">‹ 2026년 11월 ›</span></div>
+ <div class="content">
+  <div class="seg"><div>전체</div><div>지출</div><div>수입</div><div class="on">물어볼 것 2</div></div>
+  <div class="card" style="padding:14px 16px;border:2px solid #F0A92E">
+   <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip" style="background:#FFF1D6;color:#A86E07">질문 1/2</span><span class="lbl">삼성카드 문자 · 14:05</span></div>
+   <div class="raw" style="margin-top:8px">삼성1234승인 홍*동 53,500원
+일시불 11/28 14:05 (주)케이에스넷</div>
+   <div style="font-size:14px;font-weight:700;margin-top:10px;line-height:1.45">'(주)케이에스넷'은 결제대행사라<br>어디서 쓴 건지 알 수 없어요. 무엇인가요?</div>
+   <div class="qa">
+    <span>식비</span><span>쇼핑</span><span class="sel">의료</span><span>생활</span><span>✎ 직접 입력</span>
+   </div>
+   <div class="memo">가게 이름 <b>연세정형외과</b><i>메모(선택)</i></div>
+   <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px"><span class="ck">✓</span><span>답을 기록하고, 다음 <b>케이에스넷</b> 결제엔 <b>의료</b>를 먼저 제안</span></div>
+   <div class="btn">저장하고 다음 질문 →</div>
+  </div>
+  <div class="card" style="padding:12px 16px">
+   <div class="lbl">스타벅스 강남점 · 12:31 <span style="float:right">값을 탭하면 바로 고쳐져요</span></div>
+   <div class="ed"><span class="lbl">금액</span><b class="num">12,500원</b></div>
+   <div class="ed"><span class="lbl">분류</span><b style="color:#C2462F">식비 › 카페</b></div>
+   <div class="ed"><span class="lbl">결제수단</span><b>신한카드 1234</b></div>
+   <div class="ed on"><span class="lbl">메모</span><b>팀 커피 4잔 <span class="caret"></span></b></div>
+  </div>
+ </div>
+ <div class="nav"><div><i class="ico"></i>홈</div><div class="on"><i class="ico"></i>내역</div><div><i class="ico"></i>분석</div><div><i class="ico"></i>설정</div></div>
+</div>
+
+<!-- 5. 알림에서 바로 답하기 + 기록된 답 -->
+<div class="phone" id="s5" style="background:#1B2A23">
+ <div class="sb" style="color:#fff"><span>14:05</span><span>5G ▮▮▮</span></div>
+ <div style="color:#fff;text-align:center;font-size:54px;font-weight:300;margin-top:16px" class="num">14:05</div>
+ <div style="color:#bfe0d1;text-align:center;font-size:13px">11월 28일 토요일</div>
+ <div class="content" style="margin-top:18px">
+  <div class="card" style="padding:14px">
+   <div class="lbl" style="display:flex;justify-content:space-between"><span><b style="color:var(--brand)">■</b> 지출노트 · 질문</span><span>지금</span></div>
+   <div class="t1" style="margin-top:6px">53,500원 (주)케이에스넷 — 어디서 썼나요?</div>
+   <div class="t2">삼성카드 승인 문자에서 가게를 알 수 없어요</div>
+   <div class="qa" style="margin-top:10px"><span>식비</span><span>쇼핑</span><span>의료</span><span>나중에</span></div>
+  </div>
+  <div class="card" style="padding:6px 16px">
+   <div class="lbl" style="padding-top:10px;display:flex;justify-content:space-between"><span>내가 알려준 답 (규칙 33개)</span><span>기록 순</span></div>
+   <div class="row"><div class="grow"><div class="t1">“케이에스넷 5만원대” → 의료</div><div class="t2">11/28 질문에 답함 · 1건 적용</div></div><span class="lbl">✎</span></div>
+   <div class="row"><div class="grow"><div class="t1">“김민수 이체” → 이체 › 용돈</div><div class="t2">11/27 질문에 답함 · 3건 적용</div></div><span class="lbl">✎</span></div>
+   <div class="row"><div class="grow"><div class="t1">“쿠팡” 중 3만원 이하 → 생활</div><div class="t2">11/20 내가 고침 · 6건 적용</div></div><span class="lbl">✎</span></div>
+  </div>
+  <div style="color:#bfe0d1;font-size:11px;text-align:center;line-height:1.6">확실한 것만 자동 기록하고, 애매하면 꼭 물어봐요<br>답한 내용은 규칙으로 남아 다음부터 묻지 않아요</div>
+ </div>
+</div>
+
+<!-- 3. 분석 -->
+<div class="phone" id="s3">
+ <div class="sb"><span>12:31</span><span>5G ▮▮▮</span></div>
+ <div class="top"><h1>분석</h1><span class="lbl">‹ 11월 ›</span></div>
+ <div class="content">
+  <div class="card" style="display:flex;gap:16px;align-items:center">
+   <svg width="118" height="118" viewBox="0 0 42 42"><g fill="none" stroke-width="7" transform="rotate(-90 21 21)">
+    <circle r="15.9" cx="21" cy="21" stroke="#E0553D" stroke-dasharray="34 66"/>
+    <circle r="15.9" cx="21" cy="21" stroke="#2B7BD8" stroke-dasharray="21 79" stroke-dashoffset="-34"/>
+    <circle r="15.9" cx="21" cy="21" stroke="#F0A92E" stroke-dasharray="17 83" stroke-dashoffset="-55"/>
+    <circle r="15.9" cx="21" cy="21" stroke="#7A5BC7" stroke-dasharray="14 86" stroke-dashoffset="-72"/>
+    <circle r="15.9" cx="21" cy="21" stroke="#BFC8C1" stroke-dasharray="14 86" stroke-dashoffset="-86"/></g>
+    <text x="21" y="20" text-anchor="middle" font-size="4" fill="#6B7A72" font-family="IBM Plex Sans KR">총 지출</text>
+    <text x="21" y="25.5" text-anchor="middle" font-size="5" font-weight="600" fill="#14231C" font-family="IBM Plex Mono">136만</text></svg>
+   <div style="flex:1;display:flex;flex-direction:column;gap:7px;font-size:12px">
+    <div style="display:flex;justify-content:space-between"><span><b style="color:#E0553D">●</b> 식비</span><span class="num">463,200</span></div>
+    <div style="display:flex;justify-content:space-between"><span><b style="color:#2B7BD8">●</b> 생활·편의</span><span class="num">286,100</span></div>
+    <div style="display:flex;justify-content:space-between"><span><b style="color:#F0A92E">●</b> 교통</span><span class="num">231,600</span></div>
+    <div style="display:flex;justify-content:space-between"><span><b style="color:#7A5BC7">●</b> 이체</span><span class="num">190,700</span></div>
+    <div style="display:flex;justify-content:space-between"><span><b style="color:#BFC8C1">●</b> 기타</span><span class="num">190,800</span></div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="h2">일별 지출<span>평균 48,657원</span></div>
+   <svg width="296" height="96" viewBox="0 0 296 96" style="margin-top:10px">
+    <line x1="0" y1="44" x2="296" y2="44" stroke="#C9D1CB" stroke-dasharray="3 3"/>
+    <g fill="#D7EBE1">
+     <rect x="2" y="50" width="7" height="40" rx="2"/><rect x="12" y="62" width="7" height="28" rx="2"/><rect x="22" y="30" width="7" height="60" rx="2"/><rect x="32" y="70" width="7" height="20" rx="2"/><rect x="42" y="56" width="7" height="34" rx="2"/><rect x="52" y="20" width="7" height="70" rx="2"/><rect x="62" y="40" width="7" height="50" rx="2"/><rect x="72" y="66" width="7" height="24" rx="2"/><rect x="82" y="58" width="7" height="32" rx="2"/><rect x="92" y="48" width="7" height="42" rx="2"/><rect x="102" y="74" width="7" height="16" rx="2"/><rect x="112" y="36" width="7" height="54" rx="2"/><rect x="122" y="60" width="7" height="30" rx="2"/><rect x="132" y="8" width="7" height="82" rx="2"/><rect x="142" y="64" width="7" height="26" rx="2"/><rect x="152" y="52" width="7" height="38" rx="2"/><rect x="162" y="70" width="7" height="20" rx="2"/><rect x="172" y="44" width="7" height="46" rx="2"/><rect x="182" y="58" width="7" height="32" rx="2"/><rect x="192" y="26" width="7" height="64" rx="2"/><rect x="202" y="62" width="7" height="28" rx="2"/><rect x="212" y="50" width="7" height="40" rx="2"/><rect x="222" y="68" width="7" height="22" rx="2"/><rect x="232" y="42" width="7" height="48" rx="2"/><rect x="242" y="56" width="7" height="34" rx="2"/><rect x="252" y="32" width="7" height="58" rx="2"/><rect x="262" y="60" width="7" height="30" rx="2"/></g>
+    <rect x="272" y="72" width="7" height="18" rx="2" fill="#1E6B4F"/>
+   </svg>
+   <div style="display:flex;justify-content:space-between" class="lbl"><span>1일</span><span>15일</span><span>28일</span></div>
+  </div>
+  <div class="card" style="padding:12px 16px">
+   <div class="h2">자주 쓴 곳 TOP 3<span>횟수 · 금액</span></div>
+   <div class="row"><b class="num" style="width:16px;color:var(--brand)">1</b><div class="grow t1">배달의민족</div><span class="lbl">9회</span><span class="amt num">212,400</span></div>
+   <div class="row"><b class="num" style="width:16px;color:var(--brand)">2</b><div class="grow t1">스타벅스</div><span class="lbl">14회</span><span class="amt num">87,300</span></div>
+   <div class="row"><b class="num" style="width:16px;color:var(--brand)">3</b><div class="grow t1">카카오T</div><span class="lbl">7회</span><span class="amt num">78,900</span></div>
+  </div>
+  <div class="card" style="background:#FFF6E3;padding:12px 16px;font-size:12px;line-height:1.6"><b>💡 식비가 지난달보다 18% 늘었어요.</b><br><span style="color:#7A6A45">배달 주문이 4회 늘어난 영향이 커요.</span></div>
+ </div>
+ <div class="nav"><div><i class="ico"></i>홈</div><div><i class="ico"></i>내역</div><div class="on"><i class="ico"></i>분석</div><div><i class="ico"></i>설정</div></div>
+</div>
+
+<!-- 4. 설정 / 수집 -->
+<div class="phone" id="s4">
+ <div class="sb"><span>12:31</span><span>5G ▮▮▮</span></div>
+ <div class="top"><h1>설정</h1></div>
+ <div class="content">
+  <div class="card" style="padding:6px 16px">
+   <div class="lbl" style="padding-top:10px">자동 수집</div>
+   <div class="row"><div class="grow"><div class="t1">알림 읽기 권한</div><div class="t2">은행·카드·페이 앱 알림에서 내역을 가져와요</div></div><div class="tog"></div></div>
+   <div class="row"><div class="grow"><div class="t1">문자 읽기 권한</div><div class="t2">카드 승인 문자 · 지난 문자 불러오기</div></div><div class="tog"></div></div>
+   <div class="row"><div class="grow"><div class="t1">지난 문자 가져오기</div><div class="t2">최근 3개월 · 214건 인식됨</div></div><span class="chip">실행</span></div>
+  </div>
+  <div class="card" style="padding:6px 16px">
+   <div class="lbl" style="padding-top:10px">수집할 앱</div>
+   <div class="row"><div class="cat" style="background:#FFE94D;color:#3A2E00">K</div><div class="grow t1">카카오뱅크</div><div class="tog"></div></div>
+   <div class="row"><div class="cat" style="background:#2B7BD8;color:#fff">T</div><div class="grow t1">토스</div><div class="tog"></div></div>
+   <div class="row"><div class="cat" style="background:#FFB300;color:#fff">KB</div><div class="grow t1">KB스타뱅킹</div><div class="tog"></div></div>
+   <div class="row"><div class="cat" style="background:#1D4FA3;color:#fff">신</div><div class="grow t1">신한 SOL뱅크</div><div class="tog off"></div></div>
+  </div>
+  <div class="card" style="padding:6px 16px">
+   <div class="row"><div class="grow"><div class="t1">분류 규칙</div><div class="t2">“스타벅스” → 식비 › 카페 외 32개</div></div><span class="lbl">›</span></div>
+   <div class="row"><div class="grow"><div class="t1">월 예산</div><div class="t2 num">2,000,000원</div></div><span class="lbl">›</span></div>
+   <div class="row"><div class="grow"><div class="t1">백업 · 엑셀 내보내기</div></div><span class="lbl">›</span></div>
+  </div>
+  <div class="lbl" style="text-align:center;font-size:11px">모든 내역은 이 기기에만 저장되며 외부로 전송되지 않아요</div>
+ </div>
+ <div class="nav"><div><i class="ico"></i>홈</div><div><i class="ico"></i>내역</div><div><i class="ico"></i>분석</div><div class="on"><i class="ico"></i>설정</div></div>
+</div>
+</body></html>
