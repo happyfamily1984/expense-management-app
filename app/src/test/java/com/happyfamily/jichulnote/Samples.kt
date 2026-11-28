@@ -37,4 +37,35 @@ object Samples {
     fun kbpay(ts: Long, amt: String, shop: String) = Engine.Incoming("APP", KBPAY, "KB Pay", "KB국민카드\n홍*동님 ${amt}원 승인 $shop", ts)
     fun toss(ts: Long, amt: String, who: String) = Engine.Incoming("APP", TOSS, "토스", "토스\n${who}님에게 ${amt}원을 보냈어요", ts)
     fun salary(ts: Long) = Engine.Incoming("APP", TOSS, "토스", "토스뱅크 입금 3,200,000원\n(주)해피컴퍼니 급여", ts)
+
+    fun seedMonth() {
+        senders()
+        Engine.budget = 2_000_000
+        Engine.onboarded = true
+        Engine.db.setMRule("app:${SOLPAY}+sms:${SHINHAN}", "", "AUTO")
+        val e = Engine
+        // 지난달
+        listOf(31 to "배달의민족", 33 to "스타벅스강남점", 36 to "이마트역삼점", 40 to "카카오T택시", 44 to "배달의민족", 50 to "올리브영강남").forEachIndexed { i, (d, s) ->
+            e.ingest(kb(at(d, 12 + i % 6, 10), listOf("24,000", "6,500", "58,300", "12,800", "31,500", "27,000")[i], s), false)
+        }
+        // 이번 달
+        val shops = listOf("배달의민족", "GS25역삼점", "카카오T택시", "올리브영강남", "메가커피역삼", "이마트역삼점", "배달의민족", "CGV강남", "쿠팡", "배달의민족", "교보문고", "SK에너지역삼", "배달의민족", "다이소역삼")
+        val amts = listOf("28,600", "8,900", "14,200", "32,000", "4,500", "64,300", "21,900", "15,000", "39,800", "26,500", "18,000", "70,000", "19,800", "12,000")
+        for (d in 27 downTo 1) {
+            val k = d % shops.size
+            e.ingest(kb(at(d, 11 + d % 9, 7 + d), amts[k], shops[k]), false)
+            if (d % 3 == 0) e.ingest(shinhan(at(d, 9, 20, 4), "6,500", "스타벅스강남점"), false)
+            if (d % 3 == 0) e.ingest(solpay(at(d, 9, 20, 9), "6,500", "스타벅스"), false)
+        }
+        e.ingest(toss(at(1, 21, 3), "35,000", "김민수"), false)
+        e.ingest(salary(at(3, 9, 0)), false)
+        e.ingest(kb(at(0, 8, 12), "8,900", "GS25역삼점"), false)
+        e.ingest(shinhan(at(0, 12, 31, 4), "12,500", "스타벅스강남점"), false)
+        e.ingest(solpay(at(0, 12, 31, 6), "12,500", "스타벅스"), false)
+        // 물어볼 것: 결제대행사, 처음 보는 곳, 새 조합의 같은 결제
+        e.ingest(samsung(at(0, 14, 5), "53,500", "(주)케이에스넷"), true)
+        e.ingest(kb(at(0, 13, 40, 2), "9,000", "메가커피역삼"), true)
+        e.ingest(kbpay(at(0, 13, 40, 5), "9,000", "메가커피"), true)
+    }
+
 }

@@ -155,7 +155,7 @@ private fun MiniStat(modifier: Modifier, label: String, v: Long, icon: ImageVect
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = 14.sp, color = C.sub)
-                Text(won(v), fontSize = if (v >= 1_000_000) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Text(won(v), fontSize = when { v >= 1_000_000 -> 14.sp; v >= 100_000 -> 16.sp; else -> 18.sp }, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             }
         }
     }
