@@ -191,6 +191,11 @@ class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "jichul.db", 
             put("merchant", merchant); put("mode", mode); put("origin", origin); put("createdAt", System.currentTimeMillis())
         })
     }
+    fun countMerchant(name: String): Int = r.rawQuery("SELECT COUNT(*) FROM tx WHERE merchant=?", arrayOf(name)).use { it.moveToFirst(); it.getInt(0) }
+    fun renameMerchantAll(old: String, new: String) { w.execSQL("UPDATE tx SET merchant=? WHERE merchant=?", arrayOf(new, old)) }
+    fun setRuleMerchant(id: Long, merchant: String?, label: String) {
+        w.update("rule", ContentValues().apply { put("merchant", merchant); put("label", label) }, "id=?", arrayOf("$id"))
+    }
     fun deleteRule(id: Long) { w.delete("rule", "id=?", arrayOf("$id")) }
     fun setRuleCategory(id: Long, category: String) { w.update("rule", ContentValues().apply { put("category", category) }, "id=?", arrayOf("$id")) }
     fun hitRule(id: Long) { w.execSQL("UPDATE rule SET hits=hits+1 WHERE id=?", arrayOf(id)) }

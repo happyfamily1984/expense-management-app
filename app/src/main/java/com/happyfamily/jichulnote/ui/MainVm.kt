@@ -30,6 +30,7 @@ class MainVm(app: Application) : AndroidViewModel(app) {
     var expandedTx by mutableStateOf<Long?>(null)
     var showExit by mutableStateOf(false)
     var addSheet by mutableStateOf<AddDraft?>(null)
+    var ruleFocus by mutableStateOf<Long?>(null)
     val snack = SnackbarHostState()
 
     // 처음 불러오기 진행 상태

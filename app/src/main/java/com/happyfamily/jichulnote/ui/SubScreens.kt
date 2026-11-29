@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -134,19 +135,22 @@ private fun doSplit(vm: MainVm, txId: Long, b: Set<Long>) {
 @Composable
 fun RulesScreen(vm: MainVm) {
     val rules = load { Engine.rules() }
-    var open by remember { mutableStateOf<Long?>(null) }
+    var open by remember { mutableStateOf(vm.ruleFocus) }
+    var editingName by remember { mutableStateOf<Long?>(null) }
+    LaunchedEffect(Unit) { vm.ruleFocus = null }
     val f = SimpleDateFormat("M/d", Locale.KOREA)
     Column(Modifier.fillMaxSize()) {
         SubHeader(vm, "내가 알려준 답", rules?.let { "규칙 ${it.size}개" })
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 60.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (rules != null && rules.isEmpty()) item { Empty("아직 규칙이 없어요.\n질문에 답하거나 분류를 직접 고치면 여기에 기록돼요.") }
-            items(rules.orEmpty(), key = { it.id }) { r ->
+            items(rules.orEmpty().sortedByDescending { it.id == open }, key = { it.id }) { r ->
                 Card(pad = 16.dp) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).clickable { open = if (open == r.id) null else r.id }) {
                             Text(r.label.substringBeforeLast("→").trim() + " → " + r.category, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             val how = if (r.origin == "EDIT") "내가 고침" else "질문에 답함"
-                            Text("${f.format(r.createdAt)} $how · ${r.hits}건 적용${if (r.mode == "SUGGEST") " · 다음에 먼저 제안" else ""}", fontSize = 13.sp, color = C.mute)
+                            r.merchant?.let { Text("가게 이름 '$it'", fontSize = 14.sp, color = C.sub) }
+                            Text("${f.format(r.createdAt)} $how · ${r.hits}건 적용${if (r.mode == "SUGGEST") " · 다음에 먼저 제안" else ""} · 탭해서 고치기", fontSize = 13.sp, color = C.mute)
                         }
                         Icon(Icons.Outlined.DeleteOutline, "삭제", tint = C.mute, modifier = Modifier.clip(CircleShape).clickable {
                             vm.io {
@@ -156,7 +160,23 @@ fun RulesScreen(vm: MainVm) {
                         }.padding(8.dp))
                     }
                     if (open == r.id) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(6.dp))
+                        val shown = r.merchant ?: r.label.substringAfter("“").substringBefore("”").removeSuffix(" 이체")
+                        InlineField(androidx.compose.material.icons.Icons.Outlined.Storefront, "가게 이름", shown, editingName == r.id,
+                            androidx.compose.ui.text.input.KeyboardType.Text, shown, { editingName = r.id }) { v ->
+                            editingName = null
+                            if (v.trim().isNotEmpty() && v.trim() != shown) vm.io {
+                                Engine.renameRule(r, v)
+                                vm.toast("'${v.trim()}'(으)로 고쳤어요. 같은 이름의 내역도 함께 바뀌었어요")
+                            }
+                        }
+                        if (r.merchant != null) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.End) {
+                            SmallButton("이름 지우기 · 문자에 온 이름 쓰기", C.sub) {
+                                vm.io { val n = Engine.clearRuleName(r); vm.toast("이름을 지웠어요. 내역 ${n}건은 문자에 온 이름으로 되돌렸어요") }
+                            }
+                        }
+                        Text("분류", fontSize = 13.sp, color = C.mute)
+                        Spacer(Modifier.height(6.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Categories.EXPENSE.forEach { c -> CatPill(c, c == r.category) { vm.io { Engine.db.setRuleCategory(r.id, c); com.happyfamily.jichulnote.data.Db.bump() }; open = null } }
                         }

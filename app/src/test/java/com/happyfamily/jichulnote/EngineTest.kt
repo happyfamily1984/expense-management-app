@@ -104,4 +104,49 @@ class EngineTest {
         Engine.ingest(i, live = true); Engine.ingest(i, live = true)
         assertEquals(1, Engine.db.allTx().size)
     }
+
+    @Test fun 오타난_이름은_내역과_규칙까지_한번에_고침() {
+        Engine.ingest(Samples.samsung(at(1, 22, 27), "9,000", "(주)케이에스넷"), live = true)
+        val q = Engine.questions().filterIsInstance<Q.Cat>().single()
+        Engine.answerCategory(q.tx.id, "교통", "쥬유비", remember = true)
+        Engine.ingest(Samples.samsung(at(0, 9, 10), "9,500", "(주)케이에스넷"), live = true)
+        val q2 = Engine.questions().filterIsInstance<Q.Cat>().single()
+        assertEquals("쥬유비", Engine.suggestName(q2.tx))
+        Engine.answerCategory(q2.tx.id, "교통", "쥬유비", remember = true)
+        val why = Engine.explain(Engine.db.txById(q.tx.id)!!)
+        assertEquals("쥬유비", why.rule?.merchant)
+        assertTrue(why.sources.single().contains(Samples.SAMSUNG))
+        assertEquals(2 to 1, Engine.renameScope("쥬유비"))
+        assertEquals(2, Engine.renameMerchantAll("쥬유비", "주유비"))
+        assertEquals(listOf("주유비", "주유비"), Engine.db.allTx().map { it.merchant })
+        assertEquals("주유비", Engine.rules().single().merchant)
+        Engine.ingest(Samples.samsung(at(0, 19, 10), "9,200", "(주)케이에스넷"), live = true)
+        assertEquals("주유비", Engine.suggestName(Engine.questions().filterIsInstance<Q.Cat>().single().tx))
+    }
+
+    @Test fun 답한_가게이름은_다음에도_그이름으로() {
+        Engine.ingest(Samples.kb(at(1, 13, 10), "15,000", "고향손칼국수"), live = true)
+        Engine.ingest(Samples.kb(at(1, 14, 10), "8,000", "에이스상사"), live = true)
+        val q = Engine.questions().filterIsInstance<Q.Cat>().first { it.tx.merchant == "에이스상사" }
+        Engine.answerCategory(q.tx.id, "생활", "철물점", remember = true)
+        Engine.ingest(Samples.kb(at(0, 10, 0), "3,000", "에이스상사"), live = true)
+        assertEquals("철물점", Engine.db.allTx().last().merchant)
+        val r = Engine.rules().single()
+        Engine.renameRule(r, "동네철물점")
+        assertEquals(listOf("동네철물점", "동네철물점"), Engine.db.allTx().filter { it.category == "생활" }.map { it.merchant })
+    }
+
+    @Test fun 이름을_지우면_문자에_온_이름으로() {
+        Engine.ingest(Samples.kb(at(1, 14, 10), "8,000", "에이스상사"), live = true)
+        Engine.ingest(Samples.kb(at(1, 15, 10), "5,000", "에이스상사"), live = true)
+        val q = Engine.questions().filterIsInstance<Q.Cat>().single()
+        Engine.answerCategory(q.tx.id, "생활", "쳘물점", remember = true)
+        assertEquals(listOf("쳘물점", "쳘물점"), Engine.db.allTx().map { it.merchant })
+        assertEquals(2, Engine.clearRuleName(Engine.rules().single()))
+        assertEquals(listOf("에이스상사", "에이스상사"), Engine.db.allTx().map { it.merchant })
+        assertNull(Engine.rules().single().merchant)
+        Engine.ingest(Samples.kb(at(0, 10, 0), "3,000", "에이스상사"), live = true)
+        val last = Engine.db.allTx().last()
+        assertEquals("에이스상사", last.merchant); assertEquals("생활", last.category)
+    }
 }

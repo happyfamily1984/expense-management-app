@@ -125,7 +125,7 @@ object Engine {
         val transfer = p.type == TxType.OUT && Regex("""이체|송금|보냈|보냄""").containsMatchIn(i.body) && !Regex("승인").containsMatchIn(i.body)
         val c = categorize(p.merchant, p.amount, p.type, p.pg, transfer)
         val t = Tx(
-            0, ts, p.amount, p.type.name, p.merchant, c.category, p.method ?: db.sender("${i.kind.lowercase()}:${i.sender}")?.label ?: i.senderName,
+            0, ts, p.amount, p.type.name, c.name ?: p.merchant, c.category, p.method ?: db.sender("${i.kind.lowercase()}:${i.sender}")?.label ?: i.senderName,
             null, c.status, c.reason, c.suggest, "NONE", null, false, p.pg,
         )
         val id = db.insertTx(t)
@@ -139,7 +139,7 @@ object Engine {
         return merged
     }
 
-    data class Cat(val category: String?, val status: String, val reason: String?, val suggest: String?)
+    data class Cat(val category: String?, val status: String, val reason: String?, val suggest: String?, val name: String? = null)
 
     private fun ruleFor(merchant: String, amount: Long, mode: String): Rule? {
         val n = Parser.normalize(merchant)
@@ -157,7 +157,7 @@ object Engine {
             val sug = ruleFor(merchant, amount, "SUGGEST")
             return Cat(null, "ASK", "${eun("'$merchant'")} 결제대행사라 어디서 쓴 건지 알 수 없어요. 무엇인가요?", sug?.category)
         }
-        ruleFor(merchant, amount, "APPLY")?.let { db.hitRule(it.id); return Cat(it.category, "OK", null, null) }
+        ruleFor(merchant, amount, "APPLY")?.let { db.hitRule(it.id); return Cat(it.category, "OK", null, null, it.merchant) }
         Categories.guess(merchant, type)?.let { return Cat(it, "OK", null, null) }
         return if (transfer) Cat(null, "ASK", "'$merchant'님께 보낸 돈은 어떤 지출인가요?", "이체")
         else Cat(null, "ASK", "${eun("'$merchant'")} 처음 보는 곳이에요. 어떤 지출인가요?", null)
@@ -289,11 +289,11 @@ object Engine {
             val key = t.merchant?.let { Parser.normalize(it) } ?: ""
             val targets = if (key.isEmpty()) listOf(t) else db.askTx().filter { !it.pg && it.merchant != null && Parser.normalize(it.merchant) == key } + t
             targets.distinctBy { it.id }.forEach {
-                db.updateTx(it.copy(category = category, status = "OK", askReason = null, merchant = if (it.id == t.id) name ?: it.merchant else it.merchant))
+                db.updateTx(it.copy(category = category, status = "OK", askReason = null, merchant = name ?: it.merchant))
             }
             if (remember && key.isNotEmpty()) {
                 val transfer = t.suggest == "이체"
-                db.addRule(key, "“${t.merchant}${if (transfer) " 이체" else ""}” → $category", -1, -1, category, null, "APPLY", "ASK")
+                db.addRule(key, "“${t.merchant}${if (transfer) " 이체" else ""}” → $category", -1, -1, category, name, "APPLY", "ASK")
             }
         }
         Db.bump()
@@ -309,6 +309,69 @@ object Engine {
     }
 
     fun updateTx(t: Tx) { db.updateTx(t); Db.bump() }
+
+    /** 같은 이름으로 기록된 내역과 그 이름을 쓰는 규칙(내가 알려준 답)을 함께 고친다. 반환: 바뀐 내역 수 */
+    fun renameMerchantAll(old: String, new: String): Int = db.tx {
+        val n = db.countMerchant(old)
+        db.renameMerchantAll(old, new)
+        db.rules().filter { it.merchant == old || it.label.contains(old) }.forEach {
+            db.setRuleMerchant(it.id, if (it.merchant == old) new else it.merchant, it.label.replace(old, new))
+        }
+        Db.bump(); n
+    }
+
+    /** 문자·알림에 원래 온 가게 이름 */
+    fun originalName(txId: Long): String? =
+        db.rawsOfTx(txId).firstNotNullOfOrNull { (Parser.parse(it.body, it.ts) as? ParseResult.Tx)?.p?.merchant }
+
+    fun restoreName(txId: Long) { val t = db.txById(txId) ?: return; originalName(txId)?.let { db.updateTx(t.copy(merchant = it)); Db.bump() } }
+
+    /** 내가 붙인 이름을 지우고, 그 이름의 내역은 각자 문자에 온 이름으로 되돌린다. 규칙에서도 이름을 지운다. */
+    fun restoreNames(name: String): Int = db.tx {
+        val list = db.allTx().filter { it.merchant == name }
+        list.forEach { t -> originalName(t.id)?.let { o -> db.updateTx(t.copy(merchant = o)) } }
+        db.rules().filter { it.merchant == name }.forEach { db.setRuleMerchant(it.id, null, it.label) }
+        Db.bump(); list.size
+    }
+
+    fun clearRuleName(r: Rule): Int = r.merchant?.let { restoreNames(it) } ?: 0
+
+    /** 이름이 같은 다른 내역 수 + 이 이름을 쓰는 규칙 수 */
+    fun renameScope(name: String): Pair<Int, Int> =
+        db.countMerchant(name) to db.rules().count { it.merchant == name || it.label.contains(name) }
+
+    fun renameRule(r: Rule, newName: String) = db.tx {
+        val nn = newName.trim()
+        if (nn.isEmpty()) return@tx
+        val old = r.merchant ?: r.label.substringAfter("“").substringBefore("”").removeSuffix(" 이체")
+        if (r.merchant != null || db.countMerchant(old) > 0) renameMerchantAll(old, nn)
+        val cur = db.rules().firstOrNull { it.id == r.id } ?: return@tx
+        db.setRuleMerchant(r.id, nn, cur.label)
+        Db.bump()
+    }
+
+    /** 이 기록이 어디서 와서 어떤 답(규칙) 때문에 이렇게 기록됐는지 */
+    data class Why(val sources: List<String>, val rule: Rule?, val how: String, val original: String? = null)
+
+    fun explain(t: Tx): Why {
+        val raws = db.rawsOfTx(t.id)
+        val sources = raws.map { r -> sourceLabel(r.sourceKey) + if (r.kind == "SMS") " · ${r.sender}" else "" }.distinct()
+        if (t.manual) return Why(sources.ifEmpty { listOf("직접 입력") }, null, "직접 입력한 기록이에요")
+        val names = (raws.mapNotNull { (Parser.parse(it.body, it.ts) as? ParseResult.Tx)?.p?.merchant } + listOfNotNull(t.merchant)).map { Parser.normalize(it) }
+        val rules = db.rules()
+        val rule = rules.firstOrNull { it.merchant != null && it.merchant == t.merchant }
+            ?: rules.filter { r -> names.any { it.contains(r.keyword) } && (r.category == t.category || r.mode == "SUGGEST") }.maxByOrNull { it.keyword.length }
+        val how = when {
+            t.status == "ASK" -> "분류를 아직 정하지 않았어요"
+            rule != null -> SimpleDateFormatHolder.md.format(rule.createdAt) + (if (rule.origin == "EDIT") " 내가 고친 규칙" else " 질문에 답한 규칙")
+            t.category != null && Categories.guess(raws.firstNotNullOfOrNull { (Parser.parse(it.body, it.ts) as? ParseResult.Tx)?.p?.merchant }, TxType.valueOf(t.type)) == t.category -> "가게 이름으로 자동 분류했어요"
+            else -> "직접 고친 분류예요"
+        }
+        return Why(sources, rule, how, originalName(t.id))
+    }
+
+    /** 결제대행사 질문에 전에 답한 가게 이름 (다음 질문에 미리 채움) */
+    fun suggestName(t: Tx): String? = t.merchant?.let { m -> ruleFor(m, t.amount, "SUGGEST")?.merchant }
     fun deleteTx(t: Tx): List<Raw> = db.tx {
         val raws = db.rawsOfTx(t.id)
         raws.forEach { db.setRaw(it.id, null, "DELETED") }
@@ -396,3 +459,5 @@ object Brand {
     )
     fun labelFrom(body: String): String? = NAMES.firstOrNull { body.contains(it) }?.let { if (it == "국민카드") "KB국민카드" else it }
 }
+
+private object SimpleDateFormatHolder { val md = java.text.SimpleDateFormat("M/d", java.util.Locale.KOREA) }

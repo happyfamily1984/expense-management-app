@@ -133,6 +133,8 @@ fun EditCard(vm: MainVm, t: Tx) {
     val ctx = LocalContext.current
     var editing by remember(t.id) { mutableStateOf<String?>(null) }
     var showRaw by remember(t.id) { mutableStateOf(false) }
+    var rename by remember(t.id) { mutableStateOf<RenameAsk?>(null) }
+    val why = load(t.id, t.category, t.merchant, t.status) { Engine.explain(t) }
     val raws = load(t.id, t.mergeState) { Engine.db.rawsOfTx(t.id) }.orEmpty()
     BackHandler(enabled = editing != null) { editing = null }
 
@@ -141,12 +143,73 @@ fun EditCard(vm: MainVm, t: Tx) {
             .border(1.5.dp, C.greenSoft, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
     ) {
         Text("값을 탭하면 바로 고쳐져요", fontSize = 12.sp, color = C.mute, modifier = Modifier.align(Alignment.End).padding(top = 6.dp))
+        why?.let { w ->
+            Column(
+                Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text("이렇게 기록된 이유", fontSize = 12.sp, color = C.mute)
+                Text("받은 곳 · ${w.sources.joinToString(", ").ifEmpty { "알 수 없음" }}", fontSize = 14.sp, lineHeight = 20.sp)
+                if (w.rule != null) {
+                    Text("${w.how}: ${w.rule.label}${w.rule.merchant?.let { " · 이름 '$it'" } ?: ""}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        SmallButton("이 규칙 고치기") { vm.ruleFocus = w.rule.id; vm.expandedTx = null; vm.pages.add(Page.RULES) }
+                    }
+                } else Text(w.how, fontSize = 14.sp, color = C.sub)
+            }
+        }
         InlineField(Icons.Outlined.Paid, "금액", num(t.amount) + "원", editing == "amt", KeyboardType.Number, t.amount.toString(), { editing = "amt" }) { v ->
             editing = null; v.filter { it.isDigit() }.toLongOrNull()?.takeIf { it > 0 }?.let { a -> vm.io { Engine.updateTx(t.copy(amount = a)) } }
         }
         Divider()
         InlineField(Icons.Outlined.Storefront, if (t.type == "OUT") "가게" else "보낸 곳", t.merchant ?: "탭해서 입력", editing == "mer", KeyboardType.Text, t.merchant ?: "", { editing = "mer" }) { v ->
-            editing = null; vm.io { Engine.updateTx(t.copy(merchant = v.trim().ifEmpty { null })) }
+            editing = null
+            val nn = v.trim().ifEmpty { null }; val old = t.merchant
+            vm.io {
+                if (nn == null) { // 지우면 문자에 온 이름으로
+                    val scope = old?.let { Engine.renameScope(it) } ?: (0 to 0)
+                    if (old == null || (scope.first <= 1 && scope.second == 0)) { if (Engine.originalName(t.id) != null) Engine.restoreName(t.id) else Engine.updateTx(t.copy(merchant = null)) }
+                    else rename = RenameAsk(old, "", scope.first, scope.second)
+                    return@io
+                }
+                val scope = if (old != null && nn != old) Engine.renameScope(old) else 0 to 0
+                if (scope.first <= 1 && scope.second == 0) Engine.updateTx(t.copy(merchant = nn))
+                else rename = RenameAsk(old!!, nn, scope.first, scope.second)
+            }
+        }
+        val orig = why?.original
+        if (orig != null && orig != t.merchant && rename == null) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("문자에 온 이름 · $orig", fontSize = 13.sp, color = C.mute, modifier = Modifier.weight(1f))
+                SmallButton("이름 지우기", C.sub) {
+                    val old = t.merchant
+                    vm.io {
+                        val scope = old?.let { Engine.renameScope(it) } ?: (0 to 0)
+                        if (old == null || (scope.first <= 1 && scope.second == 0)) { Engine.restoreName(t.id); vm.toast("문자에 온 이름으로 되돌렸어요") }
+                        else rename = RenameAsk(old, "", scope.first, scope.second)
+                    }
+                }
+            }
+        }
+        rename?.let { r ->
+            Column(
+                Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(C.amberSoft).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                val restore = r.new.isEmpty()
+                val what = "'${r.old}'(으)로 기록된 ${r.count}건${if (r.rules > 0) "과 내가 알려준 답 ${r.rules}개" else ""}"
+                Text(if (restore) "$what 모두 이름을 지우고 문자에 온 이름 그대로 쓸까요?" else "$what 모두 '${r.new}'(으)로 바꿀까요?", fontSize = 14.sp, lineHeight = 20.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GhostButton("이 건만", Modifier.weight(1f)) {
+                        vm.io { if (restore) Engine.restoreName(t.id) else Engine.updateTx(t.copy(merchant = r.new)) }; rename = null
+                    }
+                    PrimaryButton(if (restore) "모두 지우기" else "모두 바꾸기", Modifier.weight(1.3f)) {
+                        rename = null
+                        if (restore) vm.io { val n = Engine.restoreNames(r.old); vm.toast("${n}건을 문자에 온 이름으로 되돌렸어요") }
+                        else vm.io { val n = Engine.renameMerchantAll(r.old, r.new); vm.undoable("${n}건을 '${r.new}'(으)로 바꿨어요") { Engine.renameMerchantAll(r.new, r.old) } }
+                    }
+                }
+            }
         }
         Divider()
         Row(Modifier.fillMaxWidth().clickable { editing = if (editing == "cat") null else "cat" }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -313,6 +376,8 @@ fun CatQuestion(vm: MainVm, q: Q.Cat, head: String) {
     val t = q.tx
     var pick by remember(t.id) { mutableStateOf(t.suggest) }
     var name by remember(t.id) { mutableStateOf("") }
+    val sugName = load(t.id) { Engine.suggestName(t) }
+    LaunchedEffect(sugName) { if (name.isEmpty() && sugName != null) name = sugName }
     var remember by remember(t.id) { mutableStateOf(true) }
     Card(border = C.yellow) {
         QHead(head, "${q.raw?.let { Engine.sourceLabel(it.sourceKey) } ?: t.method ?: ""} · ${timeLabel(t.ts)}")
@@ -338,6 +403,7 @@ fun CatQuestion(vm: MainVm, q: Q.Cat, head: String) {
                 cursorBrush = SolidColor(C.green), modifier = Modifier.weight(1f),
                 decorationBox = { inner -> Box { if (name.isEmpty()) Text(if (t.pg) "실제 가게 (선택)" else t.merchant ?: "선택", color = C.mute, fontSize = 15.sp); inner() } },
             )
+            if (name.isNotEmpty()) Text("지우기", fontSize = 13.sp, color = C.sub, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { name = "" }.padding(6.dp))
         }
         Box(Modifier.fillMaxWidth().height(2.dp).background(C.green))
         Spacer(Modifier.height(6.dp))
@@ -452,3 +518,5 @@ fun SenderQuestion(vm: MainVm, q: Q.SenderQ, head: String) {
         }
     }
 }
+
+data class RenameAsk(val old: String, val new: String, val count: Int, val rules: Int)
