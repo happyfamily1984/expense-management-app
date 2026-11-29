@@ -19,8 +19,8 @@
 
 ## 빌드·테스트
 ```
-./gradlew :app:testDebugUnitTest   # 파서·엔진 테스트 + 화면 캡처(app/build/screens)
-./gradlew :app:assembleRelease     # 테스트용 APK (디버그 키 서명)
+./gradlew :app:testFullDebugUnitTest   # 파서·엔진 테스트 + 화면 캡처(app/build/screens, app/build/store)
+./gradlew :app:assembleLiteRelease :app:assembleFullRelease   # 기본판(민감 권한 없음) → 전체판 업데이트용 APK
 ```
 
 글꼴: Pretendard (SIL Open Font License, `app/src/main/assets/Pretendard-OFL.txt`)

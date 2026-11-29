@@ -39,9 +39,12 @@ object Engine {
     var budget: Long
         get() = prefs.getLong("budget", 0)
         set(v) { prefs.edit().putLong("budget", v).apply(); Db.bump() }
+    /** 전체판으로 업데이트하면 문자 불러오기부터 다시 하도록 키를 나눈다 */
+    private val onboardKey get() = if (com.happyfamily.jichulnote.BuildConfig.FULL) "onboarded_full" else "onboarded"
+    val full get() = com.happyfamily.jichulnote.BuildConfig.FULL
     var onboarded: Boolean
-        get() = prefs.getBoolean("onboarded", false)
-        set(v) { prefs.edit().putBoolean("onboarded", v).apply(); Db.bump() }
+        get() = prefs.getBoolean(onboardKey, false)
+        set(v) { prefs.edit().putBoolean(onboardKey, v).apply(); Db.bump() }
 
     val KNOWN_APPS = mapOf(
         "com.kakaobank.channel" to "카카오뱅크", "viva.republica.toss" to "토스", "com.kbstar.kbbank" to "KB스타뱅킹",

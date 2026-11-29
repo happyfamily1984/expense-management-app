@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 기본판: 민감한 권한과 수집 기능을 빼고 설치한다. 전체판으로 업데이트하면 켜진다. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.READ_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
+    <application>
+        <service android:name="com.happyfamily.jichulnote.capture.NotiListener" tools:node="remove" />
+        <receiver android:name="com.happyfamily.jichulnote.capture.SmsReceiver" tools:node="remove" />
+    </application>
+</manifest>

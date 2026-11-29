@@ -18,6 +18,23 @@ android {
         versionName = "1.0.0"
     }
 
+    // lite: 민감한 권한(문자·알림 읽기) 없이 먼저 설치하는 기본판 / full: 업데이트로 덮어쓰는 전체판
+    flavorDimensions += "mode"
+    productFlavors {
+        create("lite") {
+            dimension = "mode"
+            versionCode = 2
+            versionName = "1.0.1-기본판"
+            buildConfigField("boolean", "FULL", "false")
+        }
+        create("full") {
+            dimension = "mode"
+            versionCode = 3
+            versionName = "1.0.2"
+            buildConfigField("boolean", "FULL", "true")
+        }
+    }
+
     // 업로드 키: 저장소 루트 keystore.properties (git 에 올리지 않음). 없으면 디버그 키로 서명.
     val keyProps = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
     signingConfigs {
@@ -41,7 +58,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {

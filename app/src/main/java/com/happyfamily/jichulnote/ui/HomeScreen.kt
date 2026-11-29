@@ -56,7 +56,7 @@ fun HomeScreen(vm: MainVm) {
             ) {
                 Box(Modifier.size(9.dp).clip(CircleShape).background(if (listening) C.green else C.amber))
                 Spacer(Modifier.width(7.dp))
-                Text(if (listening) "자동 수집 중" else "알림 읽기 꺼짐", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (listening) C.greenDark else Color(0xFF9A6A12))
+                Text(if (!com.happyfamily.jichulnote.engine.Engine.full) "기본판" else if (listening) "자동 수집 중" else "알림 읽기 꺼짐", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (listening) C.greenDark else Color(0xFF9A6A12))
             }
         }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

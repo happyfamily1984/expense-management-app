@@ -102,10 +102,17 @@ private fun Welcome(vm: MainVm) {
         }
         Spacer(Modifier.weight(1f))
         if (denied) Text("문자 권한이 없으면 지난 문자를 불러올 수 없어요. 설정에서 언제든 다시 할 수 있어요.", fontSize = 13.sp, color = C.red, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-        PrimaryButton("문자 권한 허용하고 시작", Modifier.fillMaxWidth()) {
-            if (Perms.sms(ctx)) { vm.step = 1; vm.startSurvey() } else launcher.launch(Perms.runtime)
+        if (!Engine.full) {
+            Text("지금 설치한 건 기본판이에요. 직접 입력·분석은 바로 쓸 수 있고, 전체판으로 업데이트하면 문자·은행 앱 알림 자동 기록이 켜져요.",
+                fontSize = 14.sp, color = Color(0xFF7A6430), lineHeight = 21.sp,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.amberSoft).padding(16.dp))
+            PrimaryButton("기본판으로 시작", Modifier.fillMaxWidth()) { vm.finishOnboarding() }
+        } else {
+            PrimaryButton("문자 권한 허용하고 시작", Modifier.fillMaxWidth()) {
+                if (Perms.sms(ctx)) { vm.step = 1; vm.startSurvey() } else launcher.launch(Perms.runtime)
+            }
+            Text("문자 없이 앱 알림만으로 시작", fontSize = 14.sp, color = C.sub, modifier = Modifier.align(Alignment.CenterHorizontally).clickable { vm.step = 5 }.padding(8.dp))
         }
-        Text("문자 없이 앱 알림만으로 시작", fontSize = 14.sp, color = C.sub, modifier = Modifier.align(Alignment.CenterHorizontally).clickable { vm.step = 5 }.padding(8.dp))
         Spacer(Modifier.height(6.dp))
     }
 }

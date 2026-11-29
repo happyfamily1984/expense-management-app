@@ -96,6 +96,11 @@ fun SettingsScreen(vm: MainVm) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Card(pad = 18.dp) {
                 GroupLabel("자동 수집")
+                if (!Engine.full) {
+                    SettingRow("기본판 사용 중", "전체판으로 업데이트하면 문자·은행 앱 알림 자동 기록이 켜져요")
+                    Divider()
+                    SettingRow("질문 알림", "애매한 결제를 알림으로 바로 물어봐요", { Toggle(post) { if (!post) permLauncher.launch(Perms.runtime) else openAppSettings(ctx) } })
+                } else {
                 SettingRow("알림 읽기 권한", "은행·카드·페이 앱 알림에서 내역을 가져와요", { Toggle(noti) { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }) {
                     ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 }
@@ -108,6 +113,7 @@ fun SettingsScreen(vm: MainVm) {
                     Text("실행", color = C.green, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                         modifier = Modifier.clip(RoundedCornerShape(50)).background(C.greenSoft).padding(horizontal = 14.dp, vertical = 7.dp))
                 }) { vm.restartOnboarding(); vm.step = 1; vm.startSurvey() }
+                }
             }
             Card(pad = 18.dp) {
                 GroupLabel("수집 대상")

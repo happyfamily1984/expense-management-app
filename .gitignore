@@ -8,4 +8,3 @@ local.properties
 *.keystore
 keystore.properties
 signing.properties
-apk/
